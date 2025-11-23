@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>我的财务总览</title>
+    <style>
+        body { font-family: 微软雅黑, sans-serif; margin: 40px; background: #f4f4f4; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        th, td { padding: 12px; border: 1px solid #ddd; text-align: center; }
+        th { background: #4CAF50; color: white; }
+        input { width: 90px; padding: 5px; }
+        .warn { color: red; font-weight: bold; }
+        button { padding: 15px 30px; font-size: 18px; background: #4CAF50; color: white; border: none; cursor: pointer; border-radius: 8px; }
+        h1 { color: #333; }
+    </style>
+</head>
+<body>
+    <h1>我的财务总览（今天）</h1>
+    
+    <form method="post">
+        <h2>信用卡</h2>
+        <table>
+            <tr>
+                <th>卡名</th><th>额度</th><th>已用</th><th>剩余</th><th>账单日</th><th>还款日</th><th>状态</th>
+            </tr>
+            {% for i, card in enumerate(cards) %}
+            <tr>
+                <td><input name="card_name_{{i}}" value="{{card.name}}"></td>
+                <td><input name="card_limit_{{i}}" value="{{card.limit}}" type="number"></td>
+                <td><input name="card_used_{{i}}" value="{{card.used}}" type="number"></td>
+                <td>{{card.limit - card.used}}</td>
+                <td><input name="card_bill_{{i}}" value="{{card.bill_day}}" style="width:50px"></td>
+                <td><input name="card_due_{{i}}" value="{{card.due_day}}" style="width:50px"></td>
+                <td class="{% if '警告' in card.reminder or '逾期' in card.reminder %}warn{% endif %}">
+                    {{card.reminder}}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h2>贷款</h2>
+        <table>
+            <tr>
+                <th>名称</th><th>本金(元)</th><th>年利率%</th><th>总期数</th><th>已还期</th><th>每月还款日</th>
+            </tr>
+            {% for i, loan in enumerate(loans) %}
+            <tr>
+                <td><input name="loan_name_{{i}}" value="{{loan.name}}"></td>
+                <td><input name="loan_principal_{{i}}" value="{{loan.principal}}" type="number"></td>
+                <td><input name="loan_rate_{{i}}" value="{{loan.rate}}" step="0.1"></td>
+                <td><input name="loan_total_{{i}}" value="{{loan.total_periods}}" type="number"></td>
+                <td><input name="loan_paid_{{i}}" value="{{loan.paid_periods}}" type="number"></td>
+                <td><input name="loan_due_{{i}}" value="{{loan.due_day}}" style="width:60px"></td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <p><button type="submit">保存所有修改</button></p>
+    </form>
+
+    <p style="color:#666">提示：直接改数字 → 点绿色大按钮保存 → 数据永久保留！</p>
+</body>
+</html>
